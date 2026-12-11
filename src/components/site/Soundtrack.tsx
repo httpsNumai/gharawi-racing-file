@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Music2, Pause, Play } from "lucide-react";
 import musicUrl from "@/assets/background_music.mp3";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -20,6 +21,18 @@ export function Soundtrack() {
   const anchorRef = useRef<MusicScrollAnchor>({ top: 0, time: 0 });
   const controlRef = useRef<HTMLButtonElement>(null);
   const [enabled, setEnabled] = useState(false);
+  // Below the desktop layout (Tailwind's lg) the control moves into the
+  // header, beside the menu, so it never covers the text on a phone.
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const place = () =>
+      setSlot(desktop.matches ? null : document.querySelector<HTMLElement>("[data-music-slot]"));
+    place();
+    desktop.addEventListener("change", place);
+    return () => desktop.removeEventListener("change", place);
+  }, []);
+  const compact = slot !== null;
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -189,14 +202,16 @@ export function Soundtrack() {
     }
   };
 
-  return (
-    <>
-      <audio ref={audioRef} src={musicUrl} crossOrigin="anonymous" preload="metadata" />
+  const control = (
       <button
         ref={controlRef}
         type="button"
         onClick={() => { void toggle(); }}
-        className={`group fixed bottom-5 end-5 z-40 flex h-12 items-center gap-3 rounded-full ps-1.5 pe-5 text-sm font-bold shadow-[0_10px_30px_-8px_color-mix(in_oklab,var(--color-accent)_60%,transparent)] transition-[background-color,color,border-color,transform] duration-300 hover:scale-[1.04] active:scale-[0.98] md:end-8 ${
+        className={`group flex items-center rounded-full font-bold ${
+          compact
+            ? "relative h-9 gap-2 ps-1 pe-3.5 text-xs"
+            : "fixed bottom-5 end-5 z-40 h-12 gap-3 ps-1.5 pe-5 text-sm md:end-8"
+        } shadow-[0_10px_30px_-8px_color-mix(in_oklab,var(--color-accent)_60%,transparent)] transition-[background-color,color,border-color,transform] duration-300 hover:scale-[1.04] active:scale-[0.98] ${
           enabled
             ? "border border-accent/60 bg-background/85 text-foreground backdrop-blur-md"
             : "border border-transparent bg-accent text-accent-foreground"
@@ -211,7 +226,7 @@ export function Soundtrack() {
         )}
         <span
           aria-hidden="true"
-          className={`relative grid size-9 shrink-0 place-items-center rounded-full ${enabled ? "bg-accent text-accent-foreground" : "bg-accent-foreground text-accent"}`}
+          className={`relative grid shrink-0 place-items-center rounded-full ${compact ? "size-7" : "size-9"} ${enabled ? "bg-accent text-accent-foreground" : "bg-accent-foreground text-accent"}`}
         >
           {enabled ? <Pause className="size-4" /> : <Play className="size-4 translate-x-px fill-current" />}
         </span>
@@ -219,8 +234,14 @@ export function Soundtrack() {
         <span ref={meterRef} aria-hidden="true" className={`relative h-4 items-center gap-0.5 ${enabled ? "flex" : "hidden"}`}>
           {[0, 1, 2, 3, 4].map((i) => <span key={i} className="h-full w-[3px] origin-center scale-y-[0.18] rounded-full bg-accent" />)}
         </span>
-        {!enabled && <Music2 aria-hidden="true" className="relative size-4" />}
+        {!enabled && <Music2 aria-hidden="true" className={`relative ${compact ? "size-3.5" : "size-4"}`} />}
       </button>
+  );
+
+  return (
+    <>
+      <audio ref={audioRef} src={musicUrl} crossOrigin="anonymous" preload="metadata" />
+      {slot ? createPortal(control, slot) : control}
     </>
   );
 }

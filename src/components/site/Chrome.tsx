@@ -50,6 +50,9 @@ export function Header() {
           </a>
         </nav>
         <div className="flex items-center gap-4 lg:hidden">
+          {/* Below the desktop layout the music control sits here, beside the
+              menu, instead of floating over the text (see Soundtrack). */}
+          <div data-music-slot className="flex" />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
