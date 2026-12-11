@@ -6,7 +6,7 @@ import modelUrl from "@/assets/free__dodge_challenger_srt.glb";
 import { clamp, lerp, range } from "@/lib/math";
 import { onFrame } from "@/lib/scroll";
 import type { CarScene } from "./carScene";
-import { COVER_IN, LAUNCH } from "./carTimeline";
+import { COVER_IN, LAUNCH, REVEAL_AFTER } from "./carTimeline";
 
 /**
  * The car, driven over the opening film. A transparent WebGL canvas layered
@@ -31,7 +31,6 @@ import { COVER_IN, LAUNCH } from "./carTimeline";
 
 /** Scroll, in screen heights, around the end of the hero for the exit. */
 const COVER_BEFORE_END = 0.2;
-const REVEAL_AFTER = 0.8;
 
 const LOAD_AFTER_MS = 2500;
 

@@ -13,6 +13,11 @@ import { onFrame } from "@/lib/scroll";
 const SECTION_VH = 380;
 const WINDOW = [0.06, 0.92] as const;
 
+/** The music-driven scroll pauses as each sector finishes drawing, with its text up. */
+const MUSIC_STOPS = [0, 1, 2, 3]
+  .map((i) => (WINDOW[0] + ((i + 0.95) / 4) * (WINDOW[1] - WINDOW[0])).toFixed(4))
+  .join(",");
+
 const LEGS = [
   "M240 470 L760 470 C840 470 880 430 860 380",
   "M860 380 C840 330 760 340 740 290 C720 240 800 200 900 210 C1000 220 1060 170 1020 120",
@@ -75,6 +80,7 @@ export function Lap() {
       aria-labelledby="journey-title"
       className="relative bg-background"
       style={{ height: `${SECTION_VH}svh` }}
+      data-music-stops={MUSIC_STOPS}
     >
       <div className="sticky top-0 flex h-screen-s flex-col overflow-hidden px-4 pt-20 pb-8 sm:px-6 md:px-[6vw] md:pt-24">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">

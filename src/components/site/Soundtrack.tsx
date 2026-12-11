@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Music2, Pause, Play } from "lucide-react";
-import musicUrl from "@/assets/background_music1.mp3";
+import musicUrl from "@/assets/background_music.mp3";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useContent } from "@/i18n";
-import { musicScrollTarget, type MusicScrollAnchor } from "@/lib/music-scroll";
+import { musicScrollTarget, type MusicScrollAnchor, type MusicStop } from "@/lib/music-scroll";
+import { readMusicStops } from "@/lib/music-stops";
 import { onFrame, scrollToPosition } from "@/lib/scroll";
 
 export function Soundtrack() {
@@ -32,6 +33,10 @@ export function Soundtrack() {
     // The element's currentTime advances in coarse steps, so the page follows a
     // frame-rate clock that is pulled toward it instead of stepping with it.
     let clock = 0;
+    // Reading stops, re-read now and then while the music drives, so late
+    // images or a turned phone never leave a stop in the wrong place.
+    let stops: MusicStop[] = [];
+    let stopsReadAt = -Infinity;
     const finish = () => {
       cruiseRef.current = false;
       wantedRef.current = false;
@@ -108,7 +113,11 @@ export function Soundtrack() {
           : audio.seekable.length
             ? audio.seekable.end(audio.seekable.length - 1)
             : Number.NaN;
-        const target = musicScrollTarget({ anchor: anchorRef.current, time: clock, duration, bottom });
+        if (time - stopsReadAt > 500) {
+          stops = readMusicStops();
+          stopsReadAt = time;
+        }
+        const target = musicScrollTarget({ anchor: anchorRef.current, time: clock, duration, bottom, stops });
         // Only ever forward, so a late correction never drags the page back up.
         if (target !== null && target > window.scrollY) scrollToPosition(target);
       }

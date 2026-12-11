@@ -16,3 +16,9 @@ export const COVER_OUT = 0.964;
  * COVER_OUT are where the hero's end and the next section's arrival fall on
  * that even clock.
  */
+
+/**
+ * Scroll, in screen heights after the next section has pinned, over which
+ * the car's tail passes and reveals it. That section holds still until then.
+ */
+export const REVEAL_AFTER = 0.8;

@@ -323,6 +323,8 @@ export function Hero() {
       aria-label={hero.name}
       className="relative"
       style={{ height: `${STAGE_VH}svh` }}
+      // The opening is to be watched, not read: the music glides straight through it.
+      data-music-stops=""
     >
       <div className="sticky top-0 h-screen-s overflow-hidden bg-background">
         <div ref={skyRef} className="absolute inset-0 will-change-transform">
