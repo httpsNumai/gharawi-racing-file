@@ -42,8 +42,3 @@ To try the built site locally, serve the folder with any static file server, for
 
 - `npm test`: run the tests
 - `npm run lint`: check the code style
-
-## Credits
-
-3D car model: "(FREE) Dodge Challenger SRT" by SDC PERFORMANCE, licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with a modified livery.
